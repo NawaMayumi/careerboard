@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理画面 - CareerBoard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CareerBoard - 管理画面</h1>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">求人一覧</a>
+        <a href="/search" class="nav-link">検索</a>
+        <a href="/users/mypage" class="nav-link">マイページ</a>
+        <a href="/admin" class="nav-link active">管理画面</a>
+        <a href="/logout" class="nav-link">ログアウト</a>
+      </nav>
+    </header>
+
+    <main>
+      <h2>求人管理</h2>
+
+      <div class="admin-section">
+        <h3>新規求人作成</h3>
+        <% if (error) { %>
+          <div class="error-message"><%= error %></div>
+        <% } %>
+        <form action="/admin/create" method="POST" class="admin-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="company">会社名 *</label>
+              <input type="text" id="company" name="company" required>
+            </div>
+            <div class="form-group">
+              <label for="title">職種 *</label>
+              <input type="text" id="title" name="title" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="place">勤務地 *</label>
+              <input type="text" id="place" name="place" required>
+            </div>
+            <div class="form-group">
+              <label for="period">期間 *</label>
+              <input
+                type="text"
+                id="period"
+                name="period"
+                required
+                placeholder="例: 2026-01-01 ~ 2026-03-31"
+              >
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="salary">給与（月給 / 円）</label>
+              <!-- ★ ここを number に -->
+              <input
+                type="number"
+                id="salary"
+                name="salary"
+                placeholder="例: 250000"
+                min="0"
+              >
+            </div>
+            <div class="form-group">
+              <label for="deadline">募集期限</label>
+              <input type="date" id="deadline" name="deadline">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="description">詳細説明</label>
+            <textarea id="description" name="description" rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">求人を作成</button>
+        </form>
+      </div>
+
+      <div class="admin-section">
+        <h3>求人一覧</h3>
+        <% if (jobs.length === 0) { %>
+          <p class="no-data">求人情報がありません</p>
+        <% } else { %>
+          <div class="job-list">
+            <% jobs.forEach(function(job) { %>
+              <div class="job-card">
+                <div class="job-header">
+                  <h3><%= job.title %></h3>
+                  <span class="company-name"><%= job.company %></span>
+                </div>
+                <div class="job-info">
+                  <p><strong>勤務地:</strong> <%= job.place %></p>
+                  <p><strong>期間:</strong> <%= job.period %></p>
+                  <% if (job.salary != null) { %>
+                    <!-- ★ Int をフォーマットして表示 -->
+                    <p>
+                      <strong>給与:</strong>
+                      月給 <%= job.salary.toLocaleString('ja-JP') %>円
+                    </p>
+                  <% } %>
+                  <% if (job.deadline) { %>
+                    <p>
+                      <strong>募集期限:</strong>
+                      <%= job.deadline.toLocaleDateString('ja-JP') %>
+                    </p>
+                  <% } %>
+                </div>
+                <div class="job-actions">
+                  <a href="/admin/edit/<%= job.id %>" class="btn btn-secondary">編集</a>
+                  <form action="/admin/delete/<%= job.id %>" method="POST" style="display: inline;">
+                    <button
+                      type="submit"
+                      class="btn btn-danger"
+                      onclick="return confirm('この求人を削除しますか？')"
+                    >
+                      削除
+                    </button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

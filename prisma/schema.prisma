@@ -1,0 +1,34 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  email     String  @unique
+  password  String
+  appid     Int?    // 申請中の求人id。申請するとJobテーブルから呼び出して書き込む。
+  isAdmin   Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Job {
+  id          Int      @id @default(autoincrement())
+  company     String   // 会社名
+  place       String   // 勤務地
+  period      String   // 期間
+  title       String   // 職種
+  salary      Int?  // 給与範囲
+  description String?  // 詳細説明
+  deadline    DateTime? // 募集期限
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

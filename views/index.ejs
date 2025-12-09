@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>求人一覧 - CareerBoard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CareerBoard</h1>
+      <nav class="main-nav">
+        <a href="/" class="nav-link active">求人一覧</a>
+        <a href="/search" class="nav-link">検索</a>
+        <a href="/users/mypage" class="nav-link">マイページ</a>
+        <% if (user && user.isAdmin) { %>
+          <a href="/admin" class="nav-link">管理画面</a>
+        <% } %>
+        <a href="/logout" class="nav-link">ログアウト</a>
+      </nav>
+      <p class="user-info">ようこそ、<%= user.email %>さん</p>
+    </header>
+
+    <main>
+      <h2>求人一覧</h2>
+      
+      <% if (jobs.length === 0) { %>
+        <p class="no-data">求人情報がありません</p>
+      <% } else { %>
+        <div class="job-list">
+          <% jobs.forEach(function(job) { %>
+            <div class="job-card">
+              <div class="job-header">
+                <h3>
+                  <a href="/job/<%= job.id %>" class="job-title-link">
+                    <%= job.title %>
+                  </a>
+                </h3>
+                <span class="company-name"><%= job.company %></span>
+              </div>
+              <div class="job-info">
+                <p><strong>勤務地:</strong> <%= job.place %></p>
+                <p><strong>期間:</strong> <%= job.period %></p>
+
+                <% if (job.salary != null) { %>
+                  <p>
+                    <strong>給与:</strong>
+                    月給 <%= job.salary.toLocaleString('ja-JP') %>円
+                  </p>
+                <% } %>
+
+                <% if (job.deadline) { %>
+                  <p>
+                    <strong>募集期限:</strong>
+                    <%= job.deadline.toLocaleDateString('ja-JP') %>
+                  </p>
+                <% } %>
+              </div>
+              <div class="job-actions">
+                <a href="/job/<%= job.id %>" class="btn btn-secondary">詳細を見る</a>
+
+                <% if (user.appid === null) { %>
+                  <form action="/apply" method="POST" style="display: inline;">
+                    <input type="hidden" name="jobId" value="<%= job.id %>">
+                    <button type="submit" class="btn btn-primary">応募する</button>
+                  </form>
+                <% } else if (user.appid === job.id) { %>
+                  <span class="applied-badge">応募済み</span>
+                <% } else { %>
+                  <span class="disabled-badge">応募不可（他の求人に応募中）</span>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

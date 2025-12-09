@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マイページ - CareerBoard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CareerBoard</h1>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">求人一覧</a>
+        <a href="/search" class="nav-link">検索</a>
+        <a href="/users/mypage" class="nav-link active">マイページ</a>
+        <% if (user && user.isAdmin) { %>
+          <a href="/admin" class="nav-link">管理画面</a>
+        <% } %>
+        <a href="/logout" class="nav-link">ログアウト</a>
+      </nav>
+    </header>
+
+    <main>
+      <h2>マイページ</h2>
+      
+      <div class="user-info-section">
+        <h3>登録情報</h3>
+        <p><strong>メールアドレス:</strong> <%= user.email %></p>
+      </div>
+
+      <div class="applied-job-section">
+        <h3>応募中の求人</h3>
+
+        <% if (appliedJob) { %>
+          <div class="job-card">
+            <div class="job-header">
+              <h3>
+                <a href="/job/<%= appliedJob.id %>" class="job-title-link">
+                  <%= appliedJob.title %>
+                </a>
+              </h3>
+              <span class="company-name"><%= appliedJob.company %></span>
+            </div>
+
+            <div class="job-info">
+              <p><strong>勤務地:</strong> <%= appliedJob.place %></p>
+              <p><strong>期間:</strong> <%= appliedJob.period %></p>
+
+              <% if (appliedJob.salary != null) { %>
+                <p>
+                  <strong>給与:</strong>
+                  月給 <%= appliedJob.salary.toLocaleString('ja-JP') %>円
+                </p>
+              <% } %>
+
+              <% if (appliedJob.deadline) { %>
+                <p>
+                  <strong>募集期限:</strong>
+                  <%= appliedJob.deadline.toLocaleDateString('ja-JP') %>
+                </p>
+              <% } %>
+            </div>
+
+            <div class="job-actions">
+              <a href="/job/<%= appliedJob.id %>" class="btn btn-secondary">詳細を見る</a>
+              <form action="/users/cancel" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('応募を取り消しますか？')">
+                  応募を取り消す
+                </button>
+              </form>
+            </div>
+          </div>
+
+        <% } else { %>
+          <p class="no-data">現在応募中の求人はありません</p>
+          <a href="/" class="btn btn-primary">求人一覧を見る</a>
+        <% } %>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>
